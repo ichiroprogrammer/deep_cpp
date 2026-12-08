@@ -200,6 +200,12 @@ public:
         IGNORE_UNUSED_VAR(a);  // @@@ delete
     }
 
+    void setError(uint32_t error)
+    {
+        // read/writeでエラーを発生させるための処理
+        IGNORE_UNUSED_VAR(error);  // @@@ delete
+    }
+
 private:
     // 何らかの宣言
 };
@@ -209,7 +215,10 @@ TEST(DI, use_di_0)
 {
     // @@@ sample begin 2:3
 
-    Widget w{std::unique_ptr<DeviceIO>(new DeviceIO_Mock)};  // モックのインジェクション
+    auto mock_ptr = std::make_unique<DeviceIO_Mock>();
+
+    mock_ptr->setError(-5);
+    Widget w{std::move(mock_ptr)};  // モックのインジェクション
 
     // Widgetの単体テスト
     w.DoSomething();
@@ -245,6 +254,7 @@ private:
 template <class T = DeviceIO>
 class Widget {
 public:
+    Widget(std::unique_ptr<T> io = std::make_unique<T>()) : io_{std::move(io)} {}
     void DoSomething()
     {
         // io_を使った何らかの処理
@@ -253,11 +263,11 @@ public:
     uint8_t GetResp()
     {
         // io_を使った何らかの処理
-        return io_.read();  // @@@ delete
+        return io_->read();  // @@@ delete
     }
 
 private:
-    T io_;
+    std::unique_ptr<T> io_;
 };
 // @@@ sample end
 // @@@ sample begin 3:2
@@ -277,6 +287,12 @@ public:
         IGNORE_UNUSED_VAR(a);  // @@@ delete
     }
 
+    void setError(uint32_t error)
+    {
+        // read/writeでエラーを発生させるための処理
+        IGNORE_UNUSED_VAR(error);  // @@@ delete
+    }
+
 private:
     // 何らかの宣言
 };
@@ -286,7 +302,10 @@ TEST(DI, use_di_1)
 {
     // @@@ sample begin 3:3
 
-    Widget<DeviceIO_Mock> w;
+    auto mock_ptr = std::make_unique<DeviceIO_Mock>();
+
+    mock_ptr->setError(-5);
+    Widget<DeviceIO_Mock> w{std::move(mock_ptr)};
 
     // Widget<>の単体テスト
     w.DoSomething();

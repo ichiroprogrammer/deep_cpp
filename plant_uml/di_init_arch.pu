@@ -1,0 +1,49 @@
+@startuml
+scale max 740 width
+allowmixing
+
+package Mod_X {
+    class Widget {
+        - dev_io_ : DeviceIO
+    }
+    package Mod_X_ut {
+        class Widget_ut {
+        }
+        note bottom of Widget_ut
+            Widget_utはXのテスト用クラスだが、
+            DeviceIOがエラーした場合のテストはできない
+        end note
+    }
+}
+
+Widget_ut .right.> Widget : <<test>>
+
+
+
+package "..." as Other_Mod {
+    collections "…" as Other_class
+}
+
+' Othersは複数個存在する
+' モジュール間の依存
+Mod_X ..up> Other_Mod : <<use>>
+Mod_X ..[hidden]up> Drivers : <<use>>
+Drivers ..right> Other_Mod : <<use>>
+
+note bottom of Other_Mod 
+    Mod_XやDriversに依存される複数のモジュール
+end note
+
+package Drivers {
+    class DeviceIO
+}
+
+
+'Widget はDeviceIOをメンバとして包含する（コンポジション）
+Widget *-up-> DeviceIO : dev_io_
+Widget -[hidden]up-> Other_class
+DeviceIO -[hidden]right-> Other_class
+
+@enduml
+
+

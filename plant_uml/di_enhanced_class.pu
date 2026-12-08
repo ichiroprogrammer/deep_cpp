@@ -1,0 +1,59 @@
+@startuml
+
+scale max 740 width
+allowmixing
+package Mod_X {
+    class Widget  {
+        - device_io_ : unique_ptr<DeviceIO>
+        + Widget (device_io : unique_ptr<DeviceIO>&&)
+    }
+
+    package Mod_X_ut {
+        class Widget_ut {
+            + DeviceIO_Error()
+        }
+        note bottom of Widget_ut
+            モックを生成してWidget に注入し、
+            DeviceIOのメソッドのエラー時のWidget
+            の振る舞いを検証するテストクラス
+        end note
+        class DeviceIO_Mock {
+            + setError(code : int)
+        }
+        note bottom of DeviceIO_Mock
+            DeviceIO_Mockは疑似DeviceIOに
+            エラーを発生させるさせるモック
+        end note
+    }
+}
+
+package Drivers {
+    interface DeviceIO
+    class DeviceIO
+}
+
+
+package "..." as Other_Mod {
+    collections "…" as Other_class
+}
+
+' Widget はインターフェースDeviceIOに依存する（実装はコンストラクタで注入）
+Widget  -up-> DeviceIO : device_io_
+note right on link
+    WidgetはDeviceIOに依存する
+end note
+
+' モックもDeviceIOを実装する
+DeviceIO_Mock .up.|> DeviceIO
+
+' テストクラスはモックを生成してWidget に注入し、Widget の振る舞いを検証する
+Widget_ut .up.> Widget  : <<test>>
+Widget_ut .right.> DeviceIO_Mock : <<create>>
+
+' モジュール間の依存
+Mod_X ..up> Other_Mod : <<use>>
+note right on link
+    モジュール間の依存
+end note
+@enduml
+

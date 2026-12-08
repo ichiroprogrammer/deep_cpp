@@ -15,6 +15,7 @@
     * Active Objectパターン追加
     * STRINGIZEイデオム追加
     * デザインパターンの再構成
+    * デザインパターンDIを静的DI/動的DIに再構成
 
 * V20.12
     * CRTPの説明強化
