@@ -405,8 +405,7 @@ privateなメンバ関数はデフォルト引数を持つべきではない。
 ---
 
 ### 二段階文字列化(STRINGIZE)
-本節では、プリプロセッサの文字列化演算子 `#` を二段階のマクロで包むイディオムと、
-その代表的な応用2つを解説する。
+本節では、「プリプロセッサの文字列化演算子 `#` を二段階のマクロで包むイディオム」の代表的な応用例を解説する。
 
 典型的な二段階文字列化(STRINGIZE)イデオムは以下のようなコードを指す。
 
@@ -429,8 +428,23 @@ STRINGIZEを使ったコードの場所の文字列化(`__LINE__`の文字列へ
     // @@@ example/design_pattern/stringize.h #0:1 begin
 ```
 ```cpp
-    // @@@ example/design_pattern/stringize_ut.cpp #1:0 begin -1
+    // @@@ example/design_pattern/stringize_ut.cpp #0:0 begin -1
 ```
+
+上記のWHEREと以下に定義したエクセプションクラスを組み合わせるとことで、
+
+```cpp
+    // @@@ example/design_pattern/stringize_ut.cpp #1:0 begin
+```
+
+`LocException:what()`(もしくは`std::exception:what()`)が返す文字列をアプリケーション内でユニークにすることができる。
+このエクセプションクラスを使用することで、デバッグ効率を向上させることができる。
+
+```cpp
+    // @@@ example/design_pattern/stringize_ut.cpp #1:1 begin -1
+```
+
+---
 
 gccの警告の抑止を行うための以下のようなマクロは、
 
