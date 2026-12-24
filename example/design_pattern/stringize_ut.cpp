@@ -1,8 +1,8 @@
-#include <sstream>
 #include <exception>
+#include <sstream>
+#include <string_view>
 
 #include "gtest_wrapper.h"
-#include "suppress_warning.h"
 
 #include "stringize.h"
 
@@ -20,22 +20,18 @@ TEST(Stringize, whare)
     // @@@ sample end
 }
 
-SUPPRESS_WARN_BEGIN;
-SUPPRESS_WARN_GCC_NOT_EFF_CPP;
 // @@@ sample begin 1:0
 
 class LocException : public std::exception {
 public:
-    LocException(char const* whare) noexcept : whare_{whare} {}
-    LocException(LocException&) = delete;
+    explicit LocException(char const* whare) noexcept : where_{whare} {}
 
-    char const* what() const noexcept override { return whare_; }
+    char const* what() const noexcept override { return where_.data(); }
 
 private:
-    char const* whare_;
+    std::string_view const where_;
 };
 // @@@ sample end
-SUPPRESS_WARN_END; 
 
 TEST(Stringize, with_exception)
 {
@@ -45,7 +41,7 @@ TEST(Stringize, with_exception)
     try {
         throw LocException{WHERE};
     }
-    catch(LocException const& ex) {
+    catch (LocException const& ex) {
         // こちらを通らないと誰もエクセプションをキャッチしていないことになるので、テストは失敗する
         std::stringstream oss;
         oss << __FILE__ ":" << line_no;
@@ -54,4 +50,3 @@ TEST(Stringize, with_exception)
     }
     // @@@ sample end
 }
-
